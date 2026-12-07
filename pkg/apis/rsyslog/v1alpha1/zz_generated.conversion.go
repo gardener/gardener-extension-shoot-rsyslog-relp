@@ -87,8 +87,7 @@ func RegisterConversions(s *runtime.Scheme) error {
 }
 
 func autoConvert_v1alpha1_AuditConfig_To_rsyslog_AuditConfig(in *AuditConfig, out *rsyslog.AuditConfig, s conversion.Scope) error {
-	out.Enabled = in.Enabled
-	out.ConfigMapReferenceName = (*string)(unsafe.Pointer(in.ConfigMapReferenceName))
+	*out = *(*rsyslog.AuditConfig)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -98,8 +97,7 @@ func Convert_v1alpha1_AuditConfig_To_rsyslog_AuditConfig(in *AuditConfig, out *r
 }
 
 func autoConvert_rsyslog_AuditConfig_To_v1alpha1_AuditConfig(in *rsyslog.AuditConfig, out *AuditConfig, s conversion.Scope) error {
-	out.Enabled = in.Enabled
-	out.ConfigMapReferenceName = (*string)(unsafe.Pointer(in.ConfigMapReferenceName))
+	*out = *(*AuditConfig)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -129,9 +127,7 @@ func Convert_rsyslog_Auditd_To_v1alpha1_Auditd(in *rsyslog.Auditd, out *Auditd, 
 }
 
 func autoConvert_v1alpha1_LoggingRule_To_rsyslog_LoggingRule(in *LoggingRule, out *rsyslog.LoggingRule, s conversion.Scope) error {
-	out.ProgramNames = *(*[]string)(unsafe.Pointer(&in.ProgramNames))
-	out.Severity = (*int)(unsafe.Pointer(in.Severity))
-	out.MessageContent = (*rsyslog.MessageContent)(unsafe.Pointer(in.MessageContent))
+	*out = *(*rsyslog.LoggingRule)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -141,9 +137,7 @@ func Convert_v1alpha1_LoggingRule_To_rsyslog_LoggingRule(in *LoggingRule, out *r
 }
 
 func autoConvert_rsyslog_LoggingRule_To_v1alpha1_LoggingRule(in *rsyslog.LoggingRule, out *LoggingRule, s conversion.Scope) error {
-	out.ProgramNames = *(*[]string)(unsafe.Pointer(&in.ProgramNames))
-	out.Severity = (*int)(unsafe.Pointer(in.Severity))
-	out.MessageContent = (*MessageContent)(unsafe.Pointer(in.MessageContent))
+	*out = *(*LoggingRule)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -153,8 +147,7 @@ func Convert_rsyslog_LoggingRule_To_v1alpha1_LoggingRule(in *rsyslog.LoggingRule
 }
 
 func autoConvert_v1alpha1_MessageContent_To_rsyslog_MessageContent(in *MessageContent, out *rsyslog.MessageContent, s conversion.Scope) error {
-	out.Regex = (*string)(unsafe.Pointer(in.Regex))
-	out.Exclude = (*string)(unsafe.Pointer(in.Exclude))
+	*out = *(*rsyslog.MessageContent)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -164,8 +157,7 @@ func Convert_v1alpha1_MessageContent_To_rsyslog_MessageContent(in *MessageConten
 }
 
 func autoConvert_rsyslog_MessageContent_To_v1alpha1_MessageContent(in *rsyslog.MessageContent, out *MessageContent, s conversion.Scope) error {
-	out.Regex = (*string)(unsafe.Pointer(in.Regex))
-	out.Exclude = (*string)(unsafe.Pointer(in.Exclude))
+	*out = *(*MessageContent)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -211,11 +203,7 @@ func Convert_rsyslog_RsyslogRelpConfig_To_v1alpha1_RsyslogRelpConfig(in *rsyslog
 }
 
 func autoConvert_v1alpha1_TLS_To_rsyslog_TLS(in *TLS, out *rsyslog.TLS, s conversion.Scope) error {
-	out.Enabled = in.Enabled
-	out.SecretReferenceName = (*string)(unsafe.Pointer(in.SecretReferenceName))
-	out.PermittedPeer = *(*[]string)(unsafe.Pointer(&in.PermittedPeer))
-	out.AuthMode = (*rsyslog.AuthMode)(unsafe.Pointer(in.AuthMode))
-	out.TLSLib = (*rsyslog.TLSLib)(unsafe.Pointer(in.TLSLib))
+	*out = *(*rsyslog.TLS)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -225,11 +213,7 @@ func Convert_v1alpha1_TLS_To_rsyslog_TLS(in *TLS, out *rsyslog.TLS, s conversion
 }
 
 func autoConvert_rsyslog_TLS_To_v1alpha1_TLS(in *rsyslog.TLS, out *TLS, s conversion.Scope) error {
-	out.Enabled = in.Enabled
-	out.SecretReferenceName = (*string)(unsafe.Pointer(in.SecretReferenceName))
-	out.PermittedPeer = *(*[]string)(unsafe.Pointer(&in.PermittedPeer))
-	out.AuthMode = (*AuthMode)(unsafe.Pointer(in.AuthMode))
-	out.TLSLib = (*TLSLib)(unsafe.Pointer(in.TLSLib))
+	*out = *(*TLS)(unsafe.Pointer(in))
 	return nil
 }
 
