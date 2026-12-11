@@ -21,6 +21,11 @@
   gitIgnoredAuthors: [
     '41898282+github-actions[bot]@users.noreply.github.com',
   ],
+  separateMinorPatch: true,
+  // Only rebase when there are conflicts. Prow tests against the latest state of master branch anyway before merging the PR.
+  rebaseWhen: "conflicted",
+  // Add PR footer with empty release note by default.
+  prFooter: '**Release note**:\n```other dependency\nNONE\n```',
   customManagers: [
     {
       customType: 'regex',
@@ -29,8 +34,12 @@
       datasourceTemplate: 'docker',
     },
   ],
-  separateMinorPatch: true,
   packageRules: [
+    {
+      // Automerge patch updates.
+      matchUpdateTypes: ['patch'],
+      automerge: true,
+    },
     {
       groupName: 'gardener',
       matchPackageNames: [
