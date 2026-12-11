@@ -1,0 +1,88 @@
+name: Renovate Post-Upgrade Tasks
+
+on:
+  pull_request:
+    branches:
+      - main
+      - 'release-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  post-upgrade-tasks:
+    name: Run Post-Upgrade Tasks
+    # Only run for Renovate PRs originating from a branch in this repository.
+    if: >-
+      github.repository == 'gardener/gardener-extension-shoot-rsyslog-relp' &&
+      startsWith(github.head_ref, 'renovate/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      has-changes: ${{ steps.diff.outputs.has-changes }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          persist-credentials: false
+          # Full history is required to diff against the PR base commit.
+          fetch-depth: 0
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+      - name: Run post-upgrade tasks
+        run: |
+          set -euo pipefail
+          export PATH="${PATH}:$(go env GOROOT)/bin"
+          make generate
+      - name: Capture changes
+        id: diff
+        run: |
+          set -euo pipefail
+          git add -A
+          if git diff --cached --quiet; then
+            echo "has-changes=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "has-changes=true" >> "${GITHUB_OUTPUT}"
+            git diff --cached --binary > "${RUNNER_TEMP}/post-upgrade.patch"
+          fi
+      - name: Upload patch
+        if: steps.diff.outputs.has-changes == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: post-upgrade-changes
+          path: ${{ runner.temp }}/post-upgrade.patch
+          retention-days: 1
+
+  commit:
+    name: Commit Changes
+    needs: post-upgrade-tasks
+    if: needs.post-upgrade-tasks.outputs.has-changes == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - name: Set up git identity
+        uses: gardener/cc-utils/.github/actions/setup-git-identity@0a7191e4f312b52d67d998ef94a445887aeac0da # 1.2886.0
+      - name: Download patch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: post-upgrade-changes
+          path: ${{ runner.temp }}
+      - name: Apply patch and push
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          git apply --3way --whitespace=nowarn "${RUNNER_TEMP}/post-upgrade.patch"
+          git add -A
+          git commit -m "Run make generate"
+          git push origin "HEAD:${HEAD_REF}"
