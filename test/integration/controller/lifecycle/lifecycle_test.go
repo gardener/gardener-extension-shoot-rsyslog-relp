@@ -28,11 +28,15 @@ import (
 	"k8s.io/apimachinery/pkg/util/uuid"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
+	"github.com/gardener/gardener-extension-shoot-rsyslog-relp/imagevector"
 	"github.com/gardener/gardener-extension-shoot-rsyslog-relp/pkg/apis/rsyslog"
 )
 
 var _ = Describe("Lifecycle controller tests", func() {
 	var (
+		alpineImage = imageFromImageVector(imagevector.ImageNameAlpine)
+		pauseImage  = imageFromImageVector(imagevector.ImageNamePauseContainer)
+
 		rsyslogConfigurationCleanerDaemonset = &appsv1.DaemonSet{
 			ObjectMeta: metav1.ObjectMeta{
 				Labels: map[string]string{
@@ -61,7 +65,7 @@ var _ = Describe("Lifecycle controller tests", func() {
 						AutomountServiceAccountToken: new(false),
 						Containers: []corev1.Container{
 							{
-								Image:           "registry.k8s.io/pause:3.10",
+								Image:           pauseImage,
 								ImagePullPolicy: corev1.PullIfNotPresent,
 								Name:            "pause-container",
 								SecurityContext: &corev1.SecurityContext{
@@ -116,7 +120,7 @@ if [[ -d /host/var/lib/rsyslog-relp-configurator ]]; then
   rm -rf /host/var/lib/rsyslog-relp-configurator
 fi`,
 								},
-								Image:           "europe-docker.pkg.dev/gardener-project/releases/3rd/alpine:3.24.4",
+								Image:           alpineImage,
 								ImagePullPolicy: corev1.PullIfNotPresent,
 								Name:            "rsyslog-relp-configuration-cleaner",
 								SecurityContext: &corev1.SecurityContext{
@@ -367,3 +371,13 @@ fi`,
 	})
 
 })
+
+// imageFromImageVector returns the full reference of the image with the given name from the extension's image vector.
+// It panics if the image cannot be found, because the test cannot be set up without it.
+func imageFromImageVector(name string) string {
+	image, err := imagevector.ImageVector().FindImage(name)
+	if err != nil {
+		panic(fmt.Sprintf("failed to find image %q in the image vector: %v", name, err))
+	}
+	return image.String()
+}
